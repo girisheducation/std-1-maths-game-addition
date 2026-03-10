@@ -1,0 +1,436 @@
+﻿<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ધોરણ 1 સરવાળા ગેમ</title>
+  <style>
+    :root {
+      --page-bg: #eef6ec;
+      --card-bg: #dfdfdf;
+      --card-border: #f2cb62;
+      --text: #263746;
+      --muted-blue: #e7edf9;
+      --muted-blue-border: #bfd3f8;
+      --title-blue: #3f77ef;
+      --q-bg: #f2ecdf;
+      --q-border: #f6aa45;
+      --red: #f66a70;
+      --blue: #4f80e4;
+      --green: #3eb07d;
+      --orange: #f1a330;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans Gujarati", "Shruti", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #edf5ea 0%, #d8edf4 100%);
+      color: var(--text);
+      padding: 12px;
+    }
+
+    .game {
+      width: min(760px, 100%);
+      background: var(--card-bg);
+      border: 4px solid var(--card-border);
+      border-radius: 14px;
+      padding: clamp(12px, 2.4vw, 20px);
+      box-shadow: 0 12px 24px rgba(17, 40, 65, 0.08);
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-box {
+      background: var(--muted-blue);
+      border: 2px solid var(--muted-blue-border);
+      border-radius: 18px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: clamp(0.92rem, 1.8vw, 1.22rem);
+      font-weight: 700;
+    }
+
+    .stars-line {
+      margin-top: 12px;
+      text-align: center;
+      font-size: clamp(1.02rem, 2.2vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .title {
+      margin-top: 16px;
+      text-align: center;
+      color: var(--title-blue);
+      font-size: clamp(1.55rem, 4.1vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .question-box {
+      margin-top: 14px;
+      background: var(--q-bg);
+      border: 3px dashed var(--q-border);
+      border-radius: 14px;
+      min-height: 130px;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+    }
+
+    .question {
+      font-size: clamp(2rem, 7vw, 3.1rem);
+      font-weight: 800;
+    }
+
+    .options {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .option-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 10px;
+      color: #fff;
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.18s ease;
+      box-shadow: 0 10px 18px rgba(35, 52, 71, 0.14);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .option-btn:nth-child(1) { background: var(--red); }
+    .option-btn:nth-child(2) { background: var(--blue); }
+    .option-btn:nth-child(3) { background: var(--green); }
+    .option-btn:nth-child(4) { background: var(--orange); }
+
+    .feedback {
+      min-height: 24px;
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .restart-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #315fcb;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 10px;
+      }
+
+      .game {
+        border-width: 3px;
+      }
+
+      .question-box {
+        min-height: 120px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .top-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .status-box {
+        font-size: 0.9rem;
+      }
+
+      .title {
+        font-size: 1.45rem;
+      }
+
+      .question {
+        font-size: 1.8rem;
+      }
+
+      .option-btn {
+        min-height: 54px;
+        font-size: 1.45rem;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .top-row {
+        grid-template-columns: 1fr;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .stars-line {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <section class="top-row">
+      <div class="status-box">સ્કોર: <span id="score">૦</span></div>
+      <div class="status-box">પ્ર.સં: <span id="qNo">૧</span> / <span id="totalQ">૧૦</span></div>
+      <div class="status-box">સમય: <span id="timeText">૪૦</span></div>
+    </section>
+
+    <p class="stars-line">સ્ટાર: <span id="starsBar">☆☆☆☆☆☆☆☆☆☆</span></p>
+    <h1 class="title">સરવાળા મજા ગેમ</h1>
+
+    <section class="question-box">
+      <p class="question" id="questionText">૫ + ૧ = ?</p>
+    </section>
+
+    <section class="options" id="options"></section>
+    <p class="feedback" id="feedback"></p>
+
+    <div class="actions">
+      <button id="restartBtn" class="restart-btn hidden">ફરી રમો</button>
+    </div>
+  </main>
+
+  <script>
+    const totalQuestions = 10;
+    const totalTime = 60;
+    let currentQuestion = 0;
+    let score = 0;
+    let timeLeft = totalTime;
+    let correctAnswer = null;
+    let answered = false;
+    let timerId = null;
+
+    const guDigits = ["૦", "૧", "૨", "૩", "૪", "૫", "૬", "૭", "૮", "૯"];
+
+    const scoreEl = document.getElementById("score");
+    const qNoEl = document.getElementById("qNo");
+    const totalQEl = document.getElementById("totalQ");
+    const timeTextEl = document.getElementById("timeText");
+    const starsBarEl = document.getElementById("starsBar");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let audioCtx = null;
+
+    function toGujaratiNumber(value) {
+      return String(value)
+        .split("")
+        .map((ch) => (ch >= "0" && ch <= "9" ? guDigits[Number(ch)] : ch))
+        .join("");
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function updateStarsBar() {
+      const filled = "★".repeat(Math.min(score, totalQuestions));
+      const empty = "☆".repeat(Math.max(totalQuestions - score, 0));
+      starsBarEl.textContent = filled + empty;
+    }
+
+    function updateBoard() {
+      scoreEl.textContent = toGujaratiNumber(score);
+      qNoEl.textContent = toGujaratiNumber(Math.min(currentQuestion + 1, totalQuestions));
+      totalQEl.textContent = toGujaratiNumber(totalQuestions);
+      timeTextEl.textContent = toGujaratiNumber(Math.max(timeLeft, 0));
+      updateStarsBar();
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type) {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = 0.07;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      setTimeout(() => osc.stop(), duration);
+    }
+
+    function playCorrectSound() {
+      playTone(560, 110, "sine");
+      setTimeout(() => playTone(760, 120, "triangle"), 90);
+    }
+
+    function playWrongSound() {
+      playTone(220, 180, "sawtooth");
+    }
+
+    function disableOptions() {
+      document.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.disabled = true;
+      });
+    }
+
+    function makeQuestion() {
+      answered = false;
+      feedbackEl.textContent = "";
+      updateBoard();
+
+      const a = randomInt(0, 9);
+      const b = randomInt(0, 9);
+      correctAnswer = a + b;
+
+      questionTextEl.textContent = `${toGujaratiNumber(a)} + ${toGujaratiNumber(b)} = ?`;
+
+      const options = new Set([correctAnswer]);
+      while (options.size < 4) {
+        options.add(Math.max(0, correctAnswer + randomInt(-3, 3)));
+      }
+
+      const mixed = shuffle([...options]);
+      optionsEl.innerHTML = "";
+
+      mixed.forEach((value) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.dataset.value = String(value);
+        btn.textContent = toGujaratiNumber(value);
+        btn.addEventListener("click", () => checkAnswer(btn, value));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function goNext() {
+      if (currentQuestion < totalQuestions - 1 && timeLeft > 0) {
+        currentQuestion++;
+        makeQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    function checkAnswer(button, value) {
+      if (answered || timeLeft <= 0) return;
+      answered = true;
+      disableOptions();
+
+      const allButtons = document.querySelectorAll(".option-btn");
+      allButtons.forEach((btn) => {
+        if (Number(btn.dataset.value) === correctAnswer) {
+          btn.style.outline = "4px solid rgba(255,255,255,0.8)";
+        }
+      });
+
+      if (value === correctAnswer) {
+        score++;
+        playCorrectSound();
+        feedbackEl.style.color = "#228b5f";
+        feedbackEl.textContent = "શાબાશ! સાચો જવાબ";
+        updateBoard();
+      } else {
+        playWrongSound();
+        feedbackEl.style.color = "#cc3843";
+        feedbackEl.textContent = `ખોટો જવાબ, સાચો જવાબ ${toGujaratiNumber(correctAnswer)} છે.`;
+      }
+
+      setTimeout(goNext, 700);
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateBoard();
+        if (timeLeft <= 0) {
+          finishGame("સમય પૂર્ણ!");
+        }
+      }, 1000);
+    }
+
+    function finishGame(prefix = "ગેમ પૂર્ણ") {
+      clearInterval(timerId);
+      disableOptions();
+      questionTextEl.textContent = prefix;
+      feedbackEl.style.color = "#24374a";
+      feedbackEl.textContent = `કુલ સ્કોર: ${toGujaratiNumber(score)} / ${toGujaratiNumber(totalQuestions)}`;
+      restartBtn.classList.remove("hidden");
+    }
+
+    restartBtn.addEventListener("click", () => {
+      currentQuestion = 0;
+      score = 0;
+      timeLeft = totalTime;
+      restartBtn.classList.add("hidden");
+      makeQuestion();
+      startTimer();
+    });
+
+    updateBoard();
+    makeQuestion();
+    startTimer();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
